@@ -1,0 +1,62 @@
+export default function UserForm({ 
+    user, 
+    onChange, 
+    onSubmit, 
+    onClear, 
+    saving,
+}) {
+    return (
+        <form 
+            onSubmit={onSubmit} 
+            className="form"
+        >
+            <div className="row">
+                <label>Nome</label>
+                <input
+                    type="text"
+                    className="form-control"
+                    name="name"
+                    value={user.name}
+                    onChange={onChange}
+                    placeholder="Digite o nome..."
+                    required
+                />
+            </div>
+
+            <div className="row">
+                <label>E-mail</label>
+                <input
+                    type="email"
+                    className="form-control"
+                    name="email"
+                    value={user.email}
+                    onChange={onChange}
+                    placeholder="Digite o e-mail..."
+                    required
+                />
+            </div>
+
+            <hr />
+
+            <div className="row">
+                <div className="col-12 d-flex justify-content-end">
+                    <button
+                        className="btn btn-primary"
+                        disabled={saving}
+                        type="submit"
+                    >
+                        {saving ? 'Salvando...' : 'Salvar'}
+                    </button>
+
+                    <button
+                        className="btn btn-secondary ml-2"
+                        onClick={onClear}
+                        type="button"
+                    >
+                        Cancelar
+                    </button>
+                </div>
+            </div>
+        </form>
+    );
+}

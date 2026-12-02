@@ -7,6 +7,8 @@ import {
     updateUser,
     deleteUser
 } from '../../services/userService';
+import UserForm from '../userForm/UserForm';
+import UserTable  from '../userTable/UserTable';
 
 const headerProps = {
     title: 'Usuários',
@@ -19,10 +21,9 @@ const initialState = {
 };
 
 export default function UserCrud() {
-
-    // 1. Estados
     const [user, setUser] = useState(initialState);
     const [list, setList] = useState([]);
+    const [search, setSearch] = useState('');
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [deletingId, setDeletingId] = useState(null);
@@ -32,7 +33,6 @@ export default function UserCrud() {
         type: ''
     });
 
-    // 2. Consulta inicial à API
     useEffect(() => {
         getUsers()
             .then(resp => {
@@ -48,9 +48,9 @@ export default function UserCrud() {
             });
     }, []);
 
-    // 3. Funções auxiliares
     const clear = () => {
         setUser({ ...initialState });
+        setMessage({ text: '', type: '' });
     };
 
     const updateField = (event) => {
@@ -70,8 +70,49 @@ export default function UserCrud() {
         return updatedList;
     };
 
-    // 4. Operações CRUD
-    const save = () => {
+    const validate = () => {
+        if (!user.name.trim()) {
+            setMessage({
+                text: 'Informe o nome.',
+                type: 'danger'
+            });
+            return false;
+        }
+
+        if (!user.email.trim()) {
+            setMessage({
+                text: 'Informe o e-mail.',
+                type: 'danger'
+            });
+            return false;
+        }
+
+        return true;
+    };
+
+    const save = (e) => {
+        e.preventDefault();
+        if (!validate()) return;
+
+        const name = user.name.trim();
+        const email = user.email.trim();
+
+        if (!name) {
+            setMessage({
+                text: 'O nome é obrigatório.',
+                type: 'danger'
+            });
+            return;
+        };
+
+        if (!email) {
+            setMessage({
+                text: 'O e-mail é obrigatório.',
+                type: 'danger'
+            });
+            return;
+        };
+
         const isEditing = Boolean(user.id);
 
         setSaving(true);
@@ -142,118 +183,24 @@ export default function UserCrud() {
             });
     };
 
-    // 5. Formulário
-    const renderForm = () => {
+    const filteredList = list.filter(user => {
+        const searchTerm = search.toLowerCase();
+
         return (
-            <div className="form">
-                <div className="row">
-                    <div className="col-12 col-md-6">
-                        <div className="form-group">
-                            <label>Nome</label>
-                            <input
-                                type="text"
-                                className="form-control"
-                                name="name"
-                                value={user.name}
-                                onChange={updateField}
-                                placeholder="Digite o nome..."
-                            />
-                        </div>
-                    </div>
-
-                    <div className="col-12 col-md-6">
-                        <div className="form-group">
-                            <label>E-mail</label>
-                            <input
-                                type="text"
-                                className="form-control"
-                                name="email"
-                                value={user.email}
-                                onChange={updateField}
-                                placeholder="Digite o e-mail..."
-                            />
-                        </div>
-                    </div>
-                </div>
-
-                <hr />
-
-                <div className="row">
-                    <div className="col-12 d-flex justify-content-end">
-                        <button
-                            className="btn btn-primary"
-                            onClick={save}
-                            disabled={saving}
-                        >
-                            {saving ? 'Salvando...' : 'Salvar'}
-                        </button>
-
-                        <button
-                            className="btn btn-secondary ml-2"
-                            onClick={clear}
-                        >
-                            Cancelar
-                        </button>
-                    </div>
-                </div>
-            </div>
+            user.name.toLowerCase().includes(searchTerm) ||
+            user.email.toLowerCase().includes(searchTerm)
         );
-    };
+    });
 
-    // 6. Linhas da tabela
-    const renderRows = () => {
-        return list.map(user => (
-            <tr key={user.id}>
-                <td>{user.id}</td>
-                <td>{user.name}</td>
-                <td>{user.email}</td>
-                <td>
-                    <button
-                        className="btn btn-warning mt-1 ml-1"
-                        onClick={() => load(user)}
-                    >
-                        <i className="fa fa-pencil"></i>
-                    </button>
-
-                    <button
-                        className="btn btn-warning mt-1 ml-1"
-                        onClick={() => remove(user)}
-                        disabled={deletingId === user.id}
-                    >
-                        {
-                            deletingId === user.id ? 'Excluindo...' : 
-                            <i className="fa fa-trash"></i>
-                        } 
-                    </button>
-                </td>
-            </tr>
-        ));
-    };
-
-    // 7. Tabela
-    const renderTable = () => {
-        return (
-            <table className="table mt-4">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Nome</th>
-                        <th>E-mail</th>
-                        <th>Ações</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    {renderRows()}
-                </tbody>
-            </table>
-        );
-    };
-
-    // 8. Interface principal
     return (
         <Main {...headerProps}>
-            {renderForm()}
+            <UserForm
+                user={user}
+                onChange={updateField}
+                onSubmit={save}
+                onClear={clear}
+                saving={saving} 
+            />
 
             {message.text && (
                 <div className={`alert alert-${message.type} mt-3`}>
@@ -271,7 +218,18 @@ export default function UserCrud() {
                 </div>
             )}
 
-            {!loading && !error && renderTable()}
+            {   
+                !loading && 
+                !error && 
+                <UserTable
+                    list={filteredList}
+                    search={search}
+                    onSearch={setSearch}
+                    onLoad={load}
+                    onRemove={remove}
+                    deletingId={deletingId}
+                />
+            }
         </Main>
     );
 }
