@@ -92,10 +92,17 @@ export default function UserCrud() {
 
     const save = (e) => {
         e.preventDefault();
+
+        const userData = {
+          ...user,
+          name: user.name.trim(),
+          email: user.email.trim()
+        };
+
         if (!validate()) return;
 
-        const name = user.name.trim();
-        const email = user.email.trim();
+        const name = userData.name.trim();
+        const email = userData.email.trim();
 
         if (!name) {
             setMessage({
@@ -119,7 +126,7 @@ export default function UserCrud() {
 
         const request = isEditing
             ? updateUser(user.id, user)
-            : createUser(user);
+            : createUser(userData);
 
         request
             .then(resp => {
