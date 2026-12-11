@@ -70,24 +70,16 @@ export default function UserCrud() {
         return updatedList;
     };
 
-    const validate = () => {
-        if (!user.name.trim()) {
-            setMessage({
-                text: 'Informe o nome.',
-                type: 'danger'
-            });
-            return false;
+    const validate = (userData) => {
+        if (!userData.name) {
+            return 'Informe o nome.';
         }
 
-        if (!user.email.trim()) {
-            setMessage({
-                text: 'Informe o e-mail.',
-                type: 'danger'
-            });
-            return false;
+        if (!userData.email) {
+            return 'Informe o e-mail.';
         }
 
-        return true;
+        return '';
     };
 
     const save = (e) => {
@@ -103,29 +95,23 @@ export default function UserCrud() {
 
         const name = userData.name.trim();
         const email = userData.email.trim();
+        const errorMessage = validate(userData)
 
-        if (!name) {
+        if (errorMessage) {
             setMessage({
-                text: 'O nome é obrigatório.',
+                text: errorMessage
+                ,
                 type: 'danger'
             });
             return;
         };
 
-        if (!email) {
-            setMessage({
-                text: 'O e-mail é obrigatório.',
-                type: 'danger'
-            });
-            return;
-        };
-
-        const isEditing = Boolean(user.id);
+        const isEditing = Boolean(userData.id);
 
         setSaving(true);
 
         const request = isEditing
-            ? updateUser(user.id, user)
+            ? updateUser(userData.id, userData)
             : createUser(userData);
 
         request
