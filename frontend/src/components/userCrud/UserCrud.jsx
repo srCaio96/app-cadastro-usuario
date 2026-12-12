@@ -71,15 +71,17 @@ export default function UserCrud() {
     };
 
     const validate = (userData) => {
+        const errors = {};
+
         if (!userData.name) {
-            return 'Informe o nome.';
+            errors.name = 'Informe o nome.';
         }
 
         if (!userData.email) {
-            return 'Informe o e-mail.';
+            errors.email = 'Informe o e-mail.';
         }
 
-        return '';
+        return errors;
     };
 
     const save = (e) => {
@@ -91,13 +93,9 @@ export default function UserCrud() {
           email: user.email.trim()
         };
 
-        if (!validate()) return;
-
-        const name = userData.name.trim();
-        const email = userData.email.trim();
         const errorMessage = validate(userData)
 
-        if (errorMessage) {
+        if (Object.keys(errorMessage).length > 0) {
             setMessage({
                 text: errorMessage
                 ,
