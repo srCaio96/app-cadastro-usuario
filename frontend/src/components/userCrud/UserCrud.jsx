@@ -28,6 +28,7 @@ export default function UserCrud() {
     const [saving, setSaving] = useState(false);
     const [deletingId, setDeletingId] = useState(null);
     const [error, setError] = useState('');
+    const [errors, setErrors] = useState({});
     const [message, setMessage] = useState({
         text: '',
         type: ''
@@ -86,13 +87,21 @@ export default function UserCrud() {
 
     const save = (e) => {
         e.preventDefault();
-
+        
         const userData = {
           ...user,
           name: user.name.trim(),
           email: user.email.trim()
         };
+        
+        const validationErrors = validate(userData);
 
+if (Object.keys(validationErrors).length > 0) {
+    setErrors(validationErrors);
+    return;
+}
+
+setErrors({});
         const errorMessage = validate(userData)
 
         if (Object.keys(errorMessage).length > 0) {
@@ -187,6 +196,7 @@ export default function UserCrud() {
         <Main {...headerProps}>
             <UserForm
                 user={user}
+                errors={errors}
                 onChange={updateField}
                 onSubmit={save}
                 onClear={clear}

@@ -1,5 +1,6 @@
 export default function UserForm({ 
     user, 
+    errors,
     onChange, 
     onSubmit, 
     onClear, 
@@ -21,6 +22,11 @@ export default function UserForm({
                     placeholder="Digite o nome..."
                     required
                 />
+                {errors.name && (
+    <span className="text-danger">
+        {errors.name}
+    </span>
+)}
             </div>
 
             <div className="row">
@@ -34,6 +40,11 @@ export default function UserForm({
                     placeholder="Digite o e-mail..."
                     required
                 />
+                {errors.email && (
+    <span className="text-danger">
+        {errors.email}
+    </span>
+)}
             </div>
 
             <hr />
