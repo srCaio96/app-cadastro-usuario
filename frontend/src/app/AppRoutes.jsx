@@ -1,7 +1,7 @@
 import React from 'react';
 import {Routes, Route} from 'react-router-dom';
 import Home from '../pages/Home';
-import UserCrud from '../components/userCrud/userCrud';
+import UserCrud from '../components/userCrud/UserCrud';
 
 export default function AppRoutes() {
     return (

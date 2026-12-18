@@ -61,6 +61,13 @@ export default function UserCrud() {
             ...prevUser,
             [name]: value
         }));
+
+        setErrors(prevErrors => {
+            const updatedErrors ={ ...prevErrors };
+            delete updatedErrors[name];
+
+            return updatedErrors;
+        });
     };
 
     const getUpdatedList = (currentList, user, add = true) => {
@@ -85,6 +92,26 @@ export default function UserCrud() {
         return errors;
     };
 
+    const validateField = (event) => {
+    const { name, value } = event.target;
+
+    setErrors(prevErrors => {
+        const updatedErrors = { ...prevErrors };
+
+        if (name === 'name' && !value.trim()) {
+            updatedErrors.name = 'O nome é obrigatório.';
+        }
+        else if (name === 'email' && !value.trim()) {
+            updatedErrors.email = 'O e-mail é obrigatório.';
+        }
+        else {
+            delete updatedErrors[name];
+        }
+
+        return updatedErrors;
+    });
+};
+
     const save = (e) => {
         e.preventDefault();
         
@@ -96,12 +123,13 @@ export default function UserCrud() {
         
         const validationErrors = validate(userData);
 
-if (Object.keys(validationErrors).length > 0) {
-    setErrors(validationErrors);
-    return;
-}
+        if (Object.keys(validationErrors).length > 0) {
+            setErrors(validationErrors);
+            return;
+        }
 
-setErrors({});
+        setErrors({});
+        
         const errorMessage = validate(userData)
 
         if (Object.keys(errorMessage).length > 0) {
@@ -198,6 +226,7 @@ setErrors({});
                 user={user}
                 errors={errors}
                 onChange={updateField}
+                onBlur={validateField}
                 onSubmit={save}
                 onClear={clear}
                 saving={saving} 

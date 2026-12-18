@@ -2,6 +2,7 @@ export default function UserForm({
     user, 
     errors,
     onChange, 
+    onBlur,
     onSubmit, 
     onClear, 
     saving,
@@ -19,6 +20,7 @@ export default function UserForm({
                     name="name"
                     value={user.name}
                     onChange={onChange}
+                    onBlur={onBlur}
                     placeholder="Digite o nome..."
                     required
                 />
